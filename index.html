@@ -490,7 +490,7 @@ function gmShuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*
 function gmBar(t){return '<div class="bar"><button type="button" class="back" data-act="home">← رجوع</button><span class="gmtitle">'+t+'</span></div>'}
 (function(){
 var _home=home;
-home=function(){var h=_home();var b=GAMES.map(function(g){return '<button type="button" class="gmbtn '+g.cls+'" data-gm="'+g.id+'"><span class="ico">'+g.ico+'</span><span class="main"><strong>'+g.name+'</strong><small>'+g.sub+'</small></span><span class="go">يلا</span></button>'}).join('');return h.replace('<div class="section">اختار','<div class="gmlist">'+b+'</div><div class="ver">إصدار 35</div><div class="vis" id="vis"></div><div class="section">اختار')};
+home=function(){var h=_home();var b=GAMES.map(function(g){return '<button type="button" class="gmbtn '+g.cls+'" data-gm="'+g.id+'"><span class="ico">'+g.ico+'</span><span class="main"><strong>'+g.name+'</strong><small>'+g.sub+'</small></span><span class="go">يلا</span></button>'}).join('');return h.replace('<div class="section">اختار','<div class="gmlist">'+b+'</div><div class="ver">إصدار 36</div><div class="vis" id="vis"></div><div class="section">اختار')};
 var _r=render;
 render=function(){if(GMSTOP){GMSTOP();GMSTOP=null}if(view==='gm'&&GMV){app.innerHTML='';var g=GAMES.filter(function(x){return x.id===GMV})[0];if(g){g.draw();window.scrollTo(0,0);return}}_r()};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gm]');if(b){GMV=b.dataset.gm;view='gm';var g=GAMES.filter(function(x){return x.id===GMV})[0];if(g&&g.start)g.start();render()}},false);
@@ -655,5 +655,17 @@ if(first){api('hit','uniques').then(function(v){UN=v;try{localStorage.setItem('q
 else{api('get','uniques').then(function(v){UN=v;paint()})}
 var _rv=render;render=function(){_rv.apply(this,arguments);paint()};
 setTimeout(paint,1500);
+})();</script>
+<script>(function(){
+var MC='quizzy-media';
+var MD=[1,3,4,5,6,7,8,9];
+var st=document.createElement('style');st.textContent='.offb{display:none;position:sticky;top:0;z-index:99;background:#7a1230;color:#fff;padding:9px 12px;border-radius:12px;margin:0 0 10px;font-size:14px;text-align:center;line-height:1.7}.offb.show{display:block}.dlb{width:100%;padding:13px;border:0;border-radius:16px;background:#12386e;color:#fff;font-size:16px;margin:2px 0 12px;box-shadow:0 1px 6px rgba(0,0,0,.18)}.dlb:disabled{opacity:.75}';document.head.appendChild(st);
+function bn(){var e=document.getElementById('offb');if(!e){e=document.createElement('div');e.id='offb';e.className='offb';var a=document.getElementById('app');(a||document.body).insertBefore(e,(a||document.body).firstChild)}return e}
+function setOff(){var e=bn();if(navigator.onLine===false){e.className='offb show';e.innerHTML='📴 مفيش نت دلوقتي.<br>كل الأسئلة والألعاب شغالة عادي، والدروس اللي نزّلتها كمان بتشتغل.'}else{e.className='offb';e.textContent=''}}
+addEventListener('offline',setOff);addEventListener('online',setOff);setOff();
+function dlLabel(){try{return localStorage.getItem('quizzy.lessonsDl')?'✅ الدروس متنزّلة على الموبايل وبتشتغل من غير نت (اضغط للتحديث)':'⬇️ نزّل كل الدروس (حوالي ١٥ ميجا) عشان تشتغل من غير نت'}catch(e){return 'Download lessons'}}
+function addBtn(){if(!document.querySelector('.lsn'))return;if(document.getElementById('dlb'))return;var b=document.createElement('button');b.type='button';b.id='dlb';b.className='dlb';b.textContent=dlLabel();b.onclick=doDl;var n=document.querySelector('.lsn');n.parentNode.insertBefore(b,n)}
+async function doDl(){var b=document.getElementById('dlb');if(!b||b.disabled)return;b.disabled=true;var files=[];MD.forEach(function(k){files.push('v'+k+'.mp4?v=32');files.push('p'+k+'.jpg?v=32')});try{var c=await caches.open(MC);for(var i=0;i<files.length;i++){b.textContent='⏳ بنزّل الدرس '+MD[Math.floor(i/2)]+'...';var r=await fetch(files[i],{cache:'no-store'});if(!r.ok)throw new Error('x');await c.put(files[i],r)}try{localStorage.setItem('quizzy.lessonsDl','1')}catch(e){}b.textContent='✅ تمام! كل الدروس نزّلت وبتشتغل من غير نت'}catch(e){b.textContent='⚠️ التنزيل وقف — محتاج نت. اضغط تاني لما النت يرجع'}b.disabled=false}
+if(typeof caches!=='undefined'){var _r=render;render=function(){var x=_r.apply(this,arguments);setTimeout(addBtn,0);return x}}
 })();</script>
 </body></html>
